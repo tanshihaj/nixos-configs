@@ -44,6 +44,7 @@
               gnumake
               nixfmt-rfc-style
               nodejs_24
+              openssl
               patchelf
               python3
             ];
@@ -211,7 +212,11 @@
               mpv
               jellyfin-media-player
               stm32cubemx
-              transmission_4-qt6
+              transmission_4-gtk
+
+              # de
+              gnomeExtensions.appindicator
+              gnomeExtensions.dash-to-dock
             ];
 
             networking = {
@@ -223,14 +228,30 @@
               ];
             };
 
+            programs.dconf.profiles.user.databases = [{
+              settings = {
+                "org/gnome/shell" = {
+                  enabled-extensions = with pkgs; [
+                    gnomeExtensions.appindicator.extensionUuid
+                    gnomeExtensions.dash-to-dock.extensionUuid
+                  ];
+                };
+                "org/gnome/shell/extensions/dash-to-dock" = {
+                  dock-fixed = true;
+                  dock-position = "LEFT";
+                  extend-height = true;
+                };
+              };
+            }];
+
             services = {
               tailscale.useRoutingFeatures = "client";
 
               pcscd.enable = true;
 
-              # sadly the only DE that both support fractional display scale AND stable enough to be usable is KDE
-              displayManager.cosmic-greeter.enable = true;
-              desktopManager.cosmic.enable = true;
+              fprintd.enable = true;
+              displayManager.gdm.enable = true;
+              desktopManager.gnome.enable = true;
 
               prometheus.exporters.node = {
                 enable = true;
@@ -505,6 +526,7 @@
 
         platform-hetzner-ampere = import ./platforms/hetzner-ampere/default.nix;
         platform-thinkpad-x13-gen4 = import ./platforms/thinkpad-x13-gen4/default.nix;
+        platform-framework-laptop-13-pro = import ./platforms/framework-laptop-13-pro.nix;
         platform-nanopi-r5c = {
           imports = [
             (import ./platforms/nanopi-r5c/default.nix)

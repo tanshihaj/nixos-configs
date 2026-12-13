@@ -384,15 +384,15 @@
                     ];
                   };
                 };
-                enP1p1s0 = {
-                  matchConfig.Name = "enP1p1s0";
+                enP1p17s0 = {
+                  matchConfig.Name = "enP1p17s0";
                   networkConfig = {
                     DHCP = true;
                     IPv6AcceptRA = true;
                   };
                 };
-                enP2p1s0 = {
-                  matchConfig.Name = "enP2p1s0";
+                enP2p33s0 = {
+                  matchConfig.Name = "enP2p33s0";
                   address = [ "192.168.2.1/24" ];
                   networkConfig = {
                     DHCPServer = true;

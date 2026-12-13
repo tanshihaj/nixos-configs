@@ -6,7 +6,7 @@
 }:
 {
   hardware.deviceTree.name = "rockchip/rk3568-nanopi-r5c.dtb";
-  hardware.firmware = [ pkgs.firmwareLinuxNonfree ];
+  hardware.firmware = [ pkgs.linux-firmware ];
   hardware.enableRedistributableFirmware = true;
   hardware.enableAllFirmware = true;
   powerManagement.cpuFreqGovernor = "performance";
@@ -29,37 +29,38 @@
       # "ignore_loglevel"
     ];
 
-    initrd.postDeviceCommands = ''
-      partitionName=$(basename $(readlink -f /dev/disk/by-partlabel/rootfs))
-      partitionNumber=$(cat /sys/class/block/$partitionName/partition)
-      deviceName=$(basename $(readlink -f /sys/class/block/$partitionName/../))
-      deviceSize=$(cat /sys/class/block/$deviceName/size)
-      partitionStart=$(cat /sys/class/block/$deviceName/$partitionName/start)
-      partitionSize=$(cat /sys/class/block/$deviceName/$partitionName/size)
-      parititonEnd=$(($partitionStart + $partitionSize + 33))
+    # initrd.postDeviceCommands = ''
+    #   partitionName=$(basename $(readlink -f /dev/disk/by-partlabel/rootfs))
+    #   partitionNumber=$(cat /sys/class/block/$partitionName/partition)
+    #   deviceName=$(basename $(readlink -f /sys/class/block/$partitionName/../))
+    #   deviceSize=$(cat /sys/class/block/$deviceName/size)
+    #   partitionStart=$(cat /sys/class/block/$deviceName/$partitionName/start)
+    #   partitionSize=$(cat /sys/class/block/$deviceName/$partitionName/size)
+    #   parititonEnd=$(($partitionStart + $partitionSize + 33))
 
-      if [ "$deviceSize" -gt "$parititonEnd" ]; then
-        echo "Resizing $partitionName to fill whole disk..."
-        ${pkgs.gptfdisk}/bin/sgdisk --delete=$partitionNumber /dev/$deviceName
-        ${pkgs.gptfdisk}/bin/sgdisk --largest-new=$partitionNumber --change-name=$partitionNumber:rootfs --attributes=$partitionNumber:set:2 /dev/$deviceName
-      fi
-    '';
+    #   if [ "$deviceSize" -gt "$parititonEnd" ]; then
+    #     echo "Resizing $partitionName to fill whole disk..."
+    #     ${pkgs.gptfdisk}/bin/sgdisk --delete=$partitionNumber /dev/$deviceName
+    #     ${pkgs.gptfdisk}/bin/sgdisk --largest-new=$partitionNumber --change-name=$partitionNumber:rootfs --attributes=$partitionNumber:set:2 /dev/$deviceName
+    #   fi
+    # '';
 
-    postBootCommands = ''
-      if [ -f /nix-path-registration ]; then
-        ${config.nix.package.out}/bin/nix-store --load-db < /nix-path-registration && rm /nix-path-registration
-      fi
+    # postBootCommands = ''
+    #   if [ -f /nix-path-registration ]; then
+    #     ${config.nix.package.out}/bin/nix-store --load-db < /nix-path-registration && rm /nix-path-registration
+    #   fi
 
-      ${config.nix.package.out}/bin/nix-env -p /nix/var/nix/profiles/system --set /run/current-system
+    #   ${config.nix.package.out}/bin/nix-env -p /nix/var/nix/profiles/system --set /run/current-system
 
-      # resize the ext4 image to occupy the full partition
-      rootPart=$(readlink -f /dev/disk/by-partlabel/rootfs)
-      ${pkgs.e2fsprogs}/bin/resize2fs $rootPart
-    '';
+    #   # resize the ext4 image to occupy the full partition
+    #   rootPart=$(readlink -f /dev/disk/by-partlabel/rootfs)
+    #   ${pkgs.e2fsprogs}/bin/resize2fs $rootPart
+    # '';
   };
 
   fileSystems."/" = {
     device = "/dev/disk/by-partlabel/rootfs";
+    fsType = "ext4";
   };
 
   system.build = {

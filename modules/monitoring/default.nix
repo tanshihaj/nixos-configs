@@ -3,8 +3,9 @@
   services = {
     grafana = {
       enable = true;
-      declarativePlugins = [
-        pkgs.grafanaPlugins.victoriametrics-logs-datasource
+      declarativePlugins = with pkgs.grafanaPlugins; [
+        victoriametrics-logs-datasource
+        victoriametrics-metrics-datasource
       ];
       settings = {
         server = rec {
@@ -35,7 +36,7 @@
         datasources.settings.datasources = [
           {
             name = "VictoriaMetrics";
-            type = "prometheus";
+            type = "victoriametrics-metrics-datasource";
             access = "proxy";
             url = "http://${config.services.victoriametrics.listenAddress}";
             isDefault = true;

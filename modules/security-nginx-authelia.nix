@@ -1,9 +1,18 @@
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 {
   security.acme.defaults.email = "kamil@zaripov.net";
 
-  my.secrets.files.authelia-jwt-secret = { owner = config.services.authelia.instances.main.user; };
-  my.secrets.files.authelia-storage-encryption-key = { owner = config.services.authelia.instances.main.user; };
+  my.secrets.files.authelia-jwt-secret = {
+    owner = config.services.authelia.instances.main.user;
+  };
+  my.secrets.files.authelia-storage-encryption-key = {
+    owner = config.services.authelia.instances.main.user;
+  };
 
   systemd.services.authelia-main.serviceConfig = {
     RuntimeDirectory = "authelia-main";
@@ -26,7 +35,10 @@
         enable_passkey_login = true;
       };
       access_control.rules = [
-        { domain = "*.zaripov.net"; policy = "two_factor"; }
+        {
+          domain = "*.zaripov.net";
+          policy = "two_factor";
+        }
       ];
       session.cookies = [
         {
@@ -115,7 +127,8 @@
         ## URL parameter set to $target_url. This requires users update 'auth.zaripov.net/' with their external authelia URL.
         # error_page 401 =302 https://auth.zaripov.net/?rd=$target_url;
       '';
-    in {
+    in
+    {
       recommendedGzipSettings = true;
       recommendedOptimisation = true;
       recommendedProxySettings = true;
@@ -135,7 +148,10 @@
       # FXIME: wtf did I add it?
       virtualHosts."_" = {
         default = true;
-        listenAddresses = [ "0.0.0.0" "100.64.0.6" ];
+        listenAddresses = [
+          "0.0.0.0"
+          "100.64.0.6"
+        ];
         addSSL = true;
         locations."/" = {
           return = "404";
@@ -145,6 +161,5 @@
         sslTrustedCertificate = "/var/lib/acme/zaripov.net/chain.pem";
       };
 
-  };
+    };
 }
-

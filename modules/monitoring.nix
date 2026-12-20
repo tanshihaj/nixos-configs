@@ -1,6 +1,13 @@
-{ config, lib, pkgs, ... }:
 {
-  my.secrets.files.grafana-secret-key = { owner = config.systemd.services.grafana.serviceConfig.User; };
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+{
+  my.secrets.files.grafana-secret-key = {
+    owner = config.systemd.services.grafana.serviceConfig.User;
+  };
 
   services = {
     grafana = {
@@ -128,25 +135,25 @@
           # error_page 401 =302 https://auth.zaripov.net/?rd=$target_url;
         '';
       in
-        {
-          forceSSL = true;
-          enableACME = true;
+      {
+        forceSSL = true;
+        enableACME = true;
 
-          locations."/" = {
-            proxyPass = "http://localhost:${toString config.services.grafana.settings.server.http_port}";
-            proxyWebsockets = true;
-
-            extraConfig = ''
-              set $upstream http://localhost:${toString config.services.grafana.settings.server.http_port};
-              include ${authelia-authrequest-conf};
-            '';
-          };
+        locations."/" = {
+          proxyPass = "http://localhost:${toString config.services.grafana.settings.server.http_port}";
+          proxyWebsockets = true;
 
           extraConfig = ''
-            set $upstream_authelia ${authelia-endpoint}/api/authz/auth-request;
-            include ${authelia-location-conf};
+            set $upstream http://localhost:${toString config.services.grafana.settings.server.http_port};
+            include ${authelia-authrequest-conf};
           '';
         };
+
+        extraConfig = ''
+          set $upstream_authelia ${authelia-endpoint}/api/authz/auth-request;
+          include ${authelia-location-conf};
+        '';
+      };
 
     victoriametrics = {
       enable = true;
@@ -173,9 +180,10 @@
           {
             job_name = "node";
             static_configs = [
-              { targets = [
-                  (with config.services.prometheus.exporters.node; "${listenAddress}:${toString port}" )
-                  "router:9100"
+              {
+                targets = [
+                  (with config.services.prometheus.exporters.node; "${listenAddress}:${toString port}")
+                  "builder:9100"
                   "laptop:9100"
                 ];
               }
@@ -195,7 +203,10 @@
       enable = true;
       listenAddress = "127.0.0.1";
       port = 9100;
-      enabledCollectors = [ "systemd" "processes" ];
+      enabledCollectors = [
+        "systemd"
+        "processes"
+      ];
       extraFlags = [ "--web.disable-exporter-metrics" ];
     };
 
@@ -208,4 +219,3 @@
     };
   };
 }
-

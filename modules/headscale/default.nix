@@ -17,7 +17,10 @@
         server_url = "https://headscale.zaripov.net";
         dns = {
           base_domain = "zaripov.vpn";
-          nameservers.global = [ "1.1.1.1" "8.8.8.8" ];
+          nameservers.global = [
+            "1.1.1.1"
+            "8.8.8.8"
+          ];
           extra_records = [
             {
               name = "grafana.zaripov.vpn"; # FIXME: should be moved to monitoring module probably
@@ -25,14 +28,9 @@
               value = "100.64.0.6";
             }
             {
-              name = "jellyfin.zaripov.vpn";
-              type = "A";
-              value = "100.64.0.1";
-            }
-            {
               name = "qbittorrent.zaripov.vpn";
               type = "A";
-              value = "100.64.0.1";
+              value = "100.64.0.2";
             }
           ];
         };

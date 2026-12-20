@@ -1,5 +1,10 @@
 # user, ssh and sudo
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 {
   assertions = [
     {
@@ -27,7 +32,7 @@
     };
   };
 
-  my.secrets.files.user-kamil-passwd-hash = {};
+  my.secrets.files.user-kamil-passwd-hash = { };
 
   security = {
     sudo.wheelNeedsPassword = lib.mkForce true;
@@ -53,7 +58,9 @@
     };
   };
 
-  networking.firewall.interfaces = lib.mkIf (with config.services; tailscale.enable && openssh.enable) {
-    ${config.services.tailscale.interfaceName}.allowedTCPPorts = [ 22 ];
-  };
+  networking.firewall.interfaces =
+    lib.mkIf (with config.services; tailscale.enable && openssh.enable)
+      {
+        ${config.services.tailscale.interfaceName}.allowedTCPPorts = [ 22 ];
+      };
 }

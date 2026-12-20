@@ -24,7 +24,7 @@
 
     defaultListen = [
       {
-        addr = "100.64.0.2";
+        addr = config.my.tailscaleAddr;
         port = 80;
         ssl = false;
       }

@@ -15,14 +15,24 @@
     ({
       nixosModules = {
         base =
-          { config, pkgs, ... }:
+          {
+            config,
+            pkgs,
+            lib,
+            ...
+          }:
           {
             imports = [
               ./modules/user-ssh.nix
               ./modules/secrets.nix
             ];
 
-            environment.systemPackages = with pkgs; [
+            options.my.tailscaleAddr = lib.mkOption {
+              type = lib.types.nullOr lib.types.str;
+              default = null;
+            };
+
+            config.environment.systemPackages = with pkgs; [
               # admin
               file
               htop
@@ -54,7 +64,7 @@
               python3
             ];
 
-            nix = {
+            config.nix = {
               settings = {
                 trusted-substituters = [ "https://cache.nixos.org" ];
                 trusted-users = [ config.users.users.kamil.name ];
@@ -69,11 +79,11 @@
               '';
             };
 
-            services.tailscale.enable = true;
+            config.services.tailscale.enable = true;
 
-            networking.domain = "zaripov.net";
+            config.networking.domain = "zaripov.net";
 
-            system.stateVersion = "25.05";
+            config.system.stateVersion = "25.05";
           };
 
         server =
@@ -82,11 +92,13 @@
             imports = [
               ./modules/ejabberd
               ./modules/headscale
-              ./modules/monitoring.nix
+              ./modules/monitoring-server.nix
               ./modules/security-nginx-authelia.nix
             ];
 
             services.openssh.enable = true;
+
+            my.tailscaleAddr = "100.64.0.6";
 
             systemd.network = {
               enable = true;
@@ -189,6 +201,8 @@
               gnomeExtensions.dash-to-dock
             ];
 
+            my.tailscaleAddr = "100.64.0.10";
+
             networking = {
               hostName = "laptop";
               # domain = "zaripov.net";
@@ -275,6 +289,7 @@
             imports = [
               ./modules/qbittorrent.nix
               ./modules/monitoring-client.nix
+              ./modules/opencode-server.nix
             ];
             services = {
               openssh.enable = true;
@@ -284,6 +299,8 @@
                 HandleLidSwitchDocked = "ignore";
               };
             };
+
+            my.tailscaleAddr = "100.64.0.2";
 
             networking = {
               hostName = "builder";

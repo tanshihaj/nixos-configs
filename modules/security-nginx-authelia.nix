@@ -150,7 +150,7 @@
         default = true;
         listenAddresses = [
           "0.0.0.0"
-          "100.64.0.6"
+          config.my.tailscaleAddr
         ];
         addSSL = true;
         locations."/" = {

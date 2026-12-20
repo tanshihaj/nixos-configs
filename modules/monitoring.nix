@@ -1,5 +1,7 @@
 { config, lib, pkgs, ... }:
 {
+  my.secrets.files.grafana-secret-key = { owner = config.systemd.services.grafana.serviceConfig.User; };
+
   services = {
     grafana = {
       enable = true;
@@ -29,7 +31,7 @@
           enable_login_token = false;
           whitelist = "127.0.0.1";
         };
-        security.secret_key = "$__file{/var/lib/secrets/grafana-secret-key}";
+        security.secret_key = "$__file{${config.my.secrets.files.grafana-secret-key.path}}";
       };
       provision = {
         enable = true;

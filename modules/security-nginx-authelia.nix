@@ -1,6 +1,9 @@
-{ pkgs, lib, ... }:
+{ config, pkgs, lib, ... }:
 {
   security.acme.defaults.email = "kamil@zaripov.net";
+
+  my.secrets.files.authelia-jwt-secret = { owner = config.services.authelia.instances.main.user; };
+  my.secrets.files.authelia-storage-encryption-key = { owner = config.services.authelia.instances.main.user; };
 
   systemd.services.authelia-main.serviceConfig = {
     RuntimeDirectory = "authelia-main";

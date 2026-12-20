@@ -15,8 +15,13 @@
     ({
       nixosModules = {
         base =
-          { pkgs, ... }:
+          { config, pkgs, ... }:
           {
+            imports = [
+              ./modules/user-ssh.nix
+              ./modules/secrets.nix
+            ];
+
             environment.systemPackages = with pkgs; [
               # admin
               file
@@ -51,50 +56,24 @@
 
             nix = {
               settings = {
+                trusted-substituters = [ "https://cache.nixos.org" ];
+                trusted-users = [ config.users.users.kamil.name ];
+                # require-sigs = false;
                 experimental-features = [
                   "nix-command"
                   "flakes"
                 ];
               };
+              extraOptions = ''
+                builders-use-substitutes = true
+              '';
             };
 
-            services = {
-              openssh = {
-                enable = true;
-                openFirewall = false;
-                settings = {
-                  PermitRootLogin = "no";
-                  PasswordAuthentication = false;
-                  KbdInteractiveAuthentication = false;
-                  PubkeyAuthentication = true;
-                  AuthenticationMethods = "publickey";
-                  X11Forwarding = false;
-                  AllowUsers = [ "kamil" ];
-                };
-              };
-              tailscale.enable = true;
-            };
+            services.tailscale.enable = true;
+
+            networking.domain = "zaripov.net";
 
             system.stateVersion = "25.05";
-
-            users.users.kamil = {
-              isNormalUser = true;
-              extraGroups = [ "wheel" ];
-
-              openssh.authorizedKeys.keys = [
-                # Yubikey #34041826 PIV 9a (personal)
-                "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIILwX0GTzl4v7unG4N+Zy0JcLUJiVmlA02CdadnN18xz Yubikey #34041826 PIV 9a (personal)"
-
-                # Yubikey #17674952 PIV 9a (work)
-                "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBCz8zM7NNS4K6Ny2wz/iRyagMD3fLNVV5fYVkhrNDgk6WV0zIqwapkjSyR3Im8/s93RZef7pqEwmqho2WekHdrjIzmCVl+NnUJ25yPuHb5V3vLiuPUdgVyEMiusZv+XlrQ== Yubikey #17674952 PIV 9a (work)"
-
-                # router
-                "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH0h7nw/wXl7Uz+FjqRU9htpOVGuqH776n5ZoFIwwTRz kamil@router"
-
-                # phone
-                "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINrTaXf5AVooNl+oIi8Op9gQBeqQ6Z+5LvuzXv6TNsOk u0_a291@localhost"
-              ];
-            };
           };
 
         server =
@@ -103,9 +82,12 @@
             imports = [
               ./modules/ejabberd
               ./modules/headscale
-              ./modules/monitoring
+              ./modules/monitoring.nix
               ./modules/security-nginx-authelia.nix
             ];
+
+
+            services.openssh.enable = true;
 
             systemd.network = {
               enable = true;
@@ -117,40 +99,28 @@
 
             networking = {
               hostName = "server";
-              domain = "zaripov.net";
               useDHCP = false;
               firewall = {
                 enable = true;
+                # todo: move to the nginx module
                 interfaces.enp1s0.allowedTCPPorts = [
                   80
                   443
-                  5201 # iperf3
                 ];
                 interfaces.enp1s0.allowedUDPPorts = [
-                  5201 # iperf3
                   config.services.tailscale.port
                 ];
+
+                # todo: move to the nginx module
                 interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [
                   80
                   443
-                  22 # ssh
                 ];
               };
             };
 
-            nix = {
-              settings = {
-                trusted-substituters = [ "https://cache.nixos.org" ];
-                trusted-users = [ "kamil" ];
-                # require-sigs = false;
-              };
-              extraOptions = ''
-                builders-use-substitutes = true
-              '';
-            };
 
             security = {
-              sudo.wheelNeedsPassword = false;
               acme = {
                 acceptTerms = true;
                 certs."zaripov.net" = {
@@ -169,9 +139,8 @@
               tailscale.useRoutingFeatures = "server";
             };
 
-            users = {
-              groups.nginx.members = [ "ejabberd" ];
-            };
+            # move to the nginx & ejabberd intersection
+            users.groups.nginx.members = [ "ejabberd" ];
           };
 
         laptop =
@@ -182,7 +151,7 @@
             ...
           }:
           {
-            imports = [ ./modules/security-piv-ssh-agent.nix ];
+            imports = [ ./modules/piv-ssh-agent.nix ];
             environment.systemPackages = with pkgs; [
               # admin
               resources
@@ -517,10 +486,6 @@
                   };
                 };
               };
-            };
-
-            users.users.kamil = {
-              hashedPasswordFile = "/var/lib/secrets/user-kamil-passwd-hash";
             };
           };
 
